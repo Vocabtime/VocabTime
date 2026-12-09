@@ -53,69 +53,21 @@
 
   <!-- TOP HEADER (VocabTime Header) -->
   <header class="w-full glass-card border-b-2 border-vtGrayBorder sticky top-0 z-40 shadow-xs">
-    <div class="w-full px-3 sm:px-6 py-2 flex flex-col gap-2">
+    <div class="w-full px-4 sm:px-6 py-2 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4">
       
-      <!-- TOP ROW: Logo (Far Left) & Learning Metrics/Settings (Far Right) -->
-      <div class="flex items-center justify-between w-full shrink-0">
-        <!-- FAR LEFT: Logo VocabTime (Inline Crisp SVG - Always Displayed) -->
+      <!-- FAR LEFT: Logo VocabTime -->
+      <div class="flex items-center justify-between w-full md:w-auto shrink-0">
         <div class="flex items-center gap-2 cursor-pointer select-none group" onclick="switchNav('flashcards')" title="VocabTime - Trang chủ">
-          <svg width="150" height="40" viewBox="0 0 150 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="h-9 sm:h-10 w-auto group-hover:scale-105 transition-transform duration-200">
-            <!-- Blue App Icon Background -->
-            <rect width="40" height="40" rx="12" fill="#2563EB"/>
-            
-            <!-- Yellow Sparkles / Rays -->
-            <path d="M28 8L31 5" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M33 13L37 11" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M34 18L38 18" stroke="#FACC15" stroke-width="2" stroke-linecap="round"/>
-
-            <!-- White Clock Face -->
-            <circle cx="23" cy="20" r="11" fill="white"/>
-            <!-- Clock Hands -->
-            <path d="M23 20L20 15" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M23 20L27 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Clock Center Dot -->
-            <circle cx="23" cy="20" r="1.5" fill="#2563EB"/>
-
-            <!-- Tilted Flashcard Card "Aa" -->
-            <g transform="translate(7, 16) rotate(-12)">
-              <rect width="16" height="16" rx="3.5" fill="white" stroke="#BFDBFE" stroke-width="1.5"/>
-              <text x="8" y="11.5" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="9" fill="#2563EB">Aa</text>
-            </g>
-
-            <!-- Brand Name "VocabTime" in Fixed Blue -->
-            <text x="48" y="28" font-family="'Fredoka', 'Nunito', 'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="20" fill="#2563EB" letter-spacing="-0.5">VocabTime</text>
-          </svg>
-          <span class="hidden sm:inline text-xs font-bold text-slate-400 ml-0.5">| Học Từ Vựng</span>
-        </div>
-
-        <!-- FAR RIGHT: Learning Metrics & Settings Control (Moved to Top Header Row) -->
-        <div class="flex items-center justify-end gap-2 sm:gap-3 font-extrabold text-xs sm:text-sm shrink-0">
-          <!-- Unlocked Words Progress Counter -->
-          <div class="flex items-center gap-1.5 text-vtPurple font-black" title="Số từ đã mở khóa qua Flashcard">
-            <i class="fa-solid fa-circle-check text-sm text-vtPurple"></i>
-            <span id="statUnlockedWordCount">6</span><span class="text-slate-300">/</span><span id="statTotalWordCount" class="text-slate-400">167</span>
-          </div>
-
-          <!-- Starred Words Filter -->
-          <div class="flex items-center gap-1.5 text-amber-500 cursor-pointer hover:opacity-80 transition" onclick="toggleStarredOnlyFilter()" title="Xem từ đã gắn sao">
-            <i class="fa-solid fa-star text-sm text-amber-400"></i>
-            <span id="statStarredCount">0</span>
-          </div>
-
-          <!-- User Authentication Badge / Sign-In Button Container -->
-          <div id="userAuthArea" class="flex items-center">
-            <!-- Injected via auth.js -->
-          </div>
-
-          <!-- Unified Settings Gear Button -->
-          <button onclick="openSettingsModal()" class="w-9 h-9 rounded-2xl bg-white border-2 border-vtGrayBorder hover:border-vtPurple text-slate-600 hover:text-vtPurple flex items-center justify-center transition shadow-xs cursor-pointer" title="Cài đặt (Màu sắc, Ảnh nền, Độ trong suốt, Âm thanh)">
-            <i class="fa-solid fa-gear text-base"></i>
-          </button>
+          <img src="assets/logo.jpg" 
+               onerror="if(!this.t1){this.t1=true;this.src='file:///C:/Users/DELL/.gemini/antigravity/brain/75916bf4-3f57-4b16-a240-2866078d3d31/.user_uploaded/media_1790339565132.jpg';}else if(!this.t2){this.t2=true;this.src='../../.gemini/antigravity/brain/75916bf4-3f57-4b16-a240-2866078d3d31/.user_uploaded/media_1790339565132.jpg';}" 
+               alt="VocabTime Logo" 
+               class="h-9 sm:h-10 w-auto rounded-xl object-contain shadow-2xs group-hover:scale-105 transition-transform duration-200">
+          <span class="hidden sm:inline text-xs font-bold text-slate-400 ml-1">| Học Từ Vựng</span>
         </div>
       </div>
 
-      <!-- BOTTOM ROW: MAIN NAVIGATION TABS (Scrollable & Responsive) -->
-      <div class="flex items-center justify-start md:justify-center gap-1 sm:gap-1.5 text-xs font-extrabold text-slate-500 overflow-x-auto w-full py-0.5 shrink-0 no-scrollbar">
+      <!-- CENTER: MAIN NAVIGATION TABS (Soft Style) -->
+      <div class="flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-extrabold text-slate-500 overflow-x-auto w-full md:w-auto py-0.5 md:py-0 shrink-0 no-scrollbar">
         <button onclick="switchNav('flashcards')" id="tab-flashcards" class="nav-tab py-2 px-2.5 sm:px-4 border-b-[3px] border-vtPurple text-vtPurple flex items-center gap-1.5 shrink-0 whitespace-nowrap">
           <i class="fa-regular fa-clone text-sm"></i>
           <span>Thẻ từ</span>
@@ -149,6 +101,31 @@
         <button onclick="switchNav('add')" id="tab-add" class="nav-tab py-2 px-2.5 sm:px-4 border-b-[3px] border-transparent hover:text-slate-700 flex items-center gap-1.5 shrink-0 whitespace-nowrap">
           <i class="fa-solid fa-plus-circle text-sm"></i>
           <span>Thêm / Word</span>
+        </button>
+      </div>
+
+      <!-- FAR RIGHT: Learning Metrics & Settings Control -->
+      <div class="flex items-center justify-end gap-2 sm:gap-3 font-extrabold text-xs sm:text-sm shrink-0">
+        <!-- Unlocked Words Progress Counter -->
+        <div class="flex items-center gap-1.5 text-vtPurple font-black" title="Số từ đã mở khóa qua Flashcard">
+          <i class="fa-solid fa-circle-check text-sm text-vtPurple"></i>
+          <span id="statUnlockedWordCount">6</span><span class="text-slate-300">/</span><span id="statTotalWordCount" class="text-slate-400">167</span>
+        </div>
+
+        <!-- Starred Words Filter -->
+        <div class="flex items-center gap-1.5 text-amber-500 cursor-pointer hover:opacity-80 transition" onclick="toggleStarredOnlyFilter()" title="Xem từ đã gắn sao">
+          <i class="fa-solid fa-star text-sm text-amber-400"></i>
+          <span id="statStarredCount">0</span>
+        </div>
+
+        <!-- User Authentication Badge / Sign-In Button Container -->
+        <div id="userAuthArea" class="flex items-center">
+          <!-- Injected via auth.js -->
+        </div>
+
+        <!-- Unified Settings Gear Button -->
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-2xl bg-white border-2 border-vtGrayBorder hover:border-vtPurple text-slate-600 hover:text-vtPurple flex items-center justify-center transition shadow-xs cursor-pointer" title="Cài đặt (Màu sắc, Ảnh nền, Độ trong suốt, Âm thanh)">
+          <i class="fa-solid fa-gear text-base"></i>
         </button>
       </div>
 
@@ -209,10 +186,10 @@
 
       <!-- 3D Card Area -->
       <div class="w-full h-80 perspective-1000 cursor-pointer select-none" onclick="flipActiveCard()">
-        <div id="flashcardBox" class="relative w-full h-full duration-500 transform-style-3d rounded-3xl">
+        <div id="flashcardBox" class="relative w-full h-full transition-transform duration-500 transform-style-3d rounded-3xl">
           
           <!-- Front Side (English) -->
-          <div class="absolute inset-0 glass-card border-2 border-vtGrayBorder border-b-4 border-b-slate-300 rounded-3xl p-6 sm:p-8 flex flex-col justify-between backface-hidden shadow-sm hover:border-vtPurpleBorder transition">
+          <div id="fcFrontSide" class="flashcard-front-face absolute inset-0 border-2 border-vtGrayBorder border-b-4 border-b-slate-300 rounded-3xl p-6 sm:p-8 flex flex-col justify-between backface-hidden shadow-sm hover:border-vtPurpleBorder transition-colors">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-black uppercase tracking-wider text-vtPurple bg-vtPurpleLight px-3 py-1 rounded-full border border-vtPurpleBorder">
                 English Term
@@ -242,7 +219,7 @@
           </div>
 
           <!-- Back Side (Vietnamese) -->
-          <div class="absolute inset-0 bg-vtPurple border-2 border-vtPurpleDark border-b-4 border-b-vtPurpleDark rounded-3xl p-6 sm:p-8 flex flex-col justify-between backface-hidden rotate-y-180 text-white shadow-md">
+          <div id="fcBackSide" class="flashcard-back-face absolute inset-0 bg-vtPurple border-2 border-vtPurpleDark border-b-4 border-b-vtPurpleDark rounded-3xl p-6 sm:p-8 flex flex-col justify-between backface-hidden text-white shadow-md">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-black uppercase tracking-wider text-white bg-vtPurpleDark/50 px-3 py-1 rounded-full border border-white/20">
                 Nghĩa tiếng Việt
@@ -264,20 +241,15 @@
         </div>
       </div>
 
-      <!-- Navigation Arrows (Desktop Only) -->
-      <div class="w-full hidden sm:flex items-center justify-between gap-3 mt-6">
-        <button onclick="prevActiveCard()" class="flex-1 py-3.5 px-4 rounded-2xl btn-vt-white font-black text-sm text-slate-700 flex items-center justify-center gap-2 cursor-pointer">
+      <!-- Navigation Arrows -->
+      <div class="w-full flex items-center justify-between gap-3 mt-6">
+        <button onclick="prevActiveCard()" class="flex-1 py-3.5 px-4 rounded-2xl btn-vt-white font-black text-sm text-slate-700 flex items-center justify-center gap-2">
           <i class="fa-solid fa-chevron-left"></i> Từ trước
         </button>
 
-        <button onclick="nextActiveCard()" class="flex-1 py-3.5 px-4 rounded-2xl btn-vt-purple text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer">
+        <button onclick="nextActiveCard()" class="flex-1 py-3.5 px-4 rounded-2xl btn-vt-purple text-white font-black text-sm flex items-center justify-center gap-2">
           Tiếp theo <i class="fa-solid fa-chevron-right"></i>
         </button>
-      </div>
-
-      <!-- Mobile Touch Swipe Hint -->
-      <div class="sm:hidden text-center text-xs font-black text-slate-400 mt-4 flex items-center justify-center gap-1.5 select-none opacity-90">
-        <i class="fa-solid fa-hand-pointer text-vtPurple animate-bounce"></i> Vuốt trái / phải để sang từ mới
       </div>
 
     </div>
@@ -648,9 +620,9 @@
     </div>
   </div>
 
-  <!-- UNIFIED SETTINGS MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeSettingsModal(event)">
-    <div class="glass-card rounded-3xl p-6 max-w-lg w-full border-2 border-vtGrayBorder shadow-2xl relative max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+  <!-- UNIFIED SETTINGS MODAL (Right Side Translucent Popover) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/15 flex items-start justify-end p-3 pt-20 sm:p-4 sm:pt-[4.25rem]" onclick="closeSettingsModal(event)">
+    <div id="settingsModalPanel" class="settings-popover rounded-3xl p-5 sm:p-6 max-w-[92vw] sm:max-w-[400px] w-full shadow-2xl relative max-h-[calc(100dvh-5.5rem)] flex flex-col" onclick="event.stopPropagation()">
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4 shrink-0">
         <div class="flex items-center gap-2.5">
@@ -658,8 +630,8 @@
             <i class="fa-solid fa-gear"></i>
           </div>
           <div>
-            <h3 class="font-black text-base sm:text-lg text-slate-800">Cài Đặt Ứng Dụng</h3>
-            <p class="text-[11px] font-bold text-slate-400">Tùy chỉnh màu sắc, hình nền, độ trong suốt & âm thanh</p>
+            <h3 class="font-black text-base sm:text-lg text-slate-800">Cài đặt</h3>
+            <p class="text-[11px] font-bold text-slate-400">Giao diện, hình nền &amp; âm thanh</p>
           </div>
         </div>
         <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold cursor-pointer">
@@ -667,8 +639,8 @@
         </button>
       </div>
 
-      <div class="space-y-5 overflow-y-auto pr-1 flex-1">
-        <!-- Section 0: Tài Khoản Người Dùng (Google Auth) -->
+      <div id="settingsModalBody" class="space-y-5 overflow-y-auto flex-1">
+        <!-- Section 0: Tài Khoản -->
         <div id="settingsModalAuthSection" class="pb-3 border-b border-slate-100">
           <!-- Injected via auth.js -->
         </div>
@@ -678,26 +650,26 @@
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
             <i class="fa-solid fa-palette text-vtPurple"></i> Màu sắc
           </h4>
-          <div id="themeGrid" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto">
+          <div id="themeGrid" class="grid grid-cols-2 gap-2">
             <!-- Injected via JS -->
           </div>
         </div>
 
-        <!-- Section 1.5: Kích Thước Chữ (Font Size Adjustment) -->
+        <!-- Section 1.5: Cỡ chữ -->
         <div class="pt-3 border-t border-slate-100">
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-font text-vtPurple"></i> Kích thước chữ hiển thị
+            <i class="fa-solid fa-font text-vtPurple"></i> Cỡ chữ
           </h4>
           <div id="fontSizeGrid" class="grid grid-cols-4 gap-1.5">
             <!-- Injected via theme.js -->
           </div>
         </div>
 
-        <!-- Section 2: Độ Trong Suốt Elements (Glass Opacity Slider) -->
+        <!-- Section 2: Độ trong suốt -->
         <div class="pt-3 border-t border-slate-100">
           <div class="flex items-center justify-between mb-1.5">
             <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <i class="fa-solid fa-droplet text-vtPurple"></i> Độ trong suốt khung thẻ (Elements)
+              <i class="fa-solid fa-droplet text-vtPurple"></i> Độ trong suốt
             </h4>
             <span id="glassOpacityValLabel" class="text-xs font-black text-vtPurple bg-vtPurpleLight px-2 py-0.5 rounded-lg border border-vtPurpleBorder">82%</span>
           </div>
@@ -708,53 +680,53 @@
             max="100" 
             value="82" 
             oninput="applyGlassOpacity(this.value / 100)"
-            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-vtPurple"
+            class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-vtPurple outline-none focus:outline-none"
           />
-          <p class="text-[11px] font-semibold text-slate-400 mt-1">Kéo thanh trượt để chỉnh các thẻ mờ trong suốt hoặc rõ nét hơn trên nền ảnh.</p>
+          <p class="text-[11px] font-semibold text-slate-400 mt-1">Chỉnh độ mờ của các khung thẻ</p>
         </div>
 
-        <!-- Section 3: Hình Nền & Lớp Sương Phủ -->
+        <!-- Section 3: Hình nền -->
         <div class="pt-3 border-t border-slate-100">
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-            <i class="fa-regular fa-image text-vtPurple"></i> Hình nền tùy chỉnh & Sương phủ
+            <i class="fa-regular fa-image text-vtPurple"></i> Hình nền
           </h4>
           
           <div class="flex flex-wrap items-center gap-2">
             <label for="bgImageInputSettings" class="px-3.5 py-2 rounded-xl border-2 border-vtGrayBorder hover:border-vtPurple text-slate-700 hover:text-vtPurple cursor-pointer text-xs font-black bg-white transition shadow-2xs flex items-center gap-1.5">
-              <i class="fa-solid fa-upload text-vtPurple"></i> Chọn ảnh từ máy
+              <i class="fa-solid fa-upload text-vtPurple"></i> Chọn ảnh
               <input type="file" id="bgImageInputSettings" accept="image/*" onchange="handleBackgroundUpload(event)" class="hidden" />
             </label>
 
             <button onclick="cycleMistLevel()" class="px-3.5 py-2 rounded-xl border-2 border-vtGrayBorder hover:border-vtPurple text-slate-700 hover:text-vtPurple cursor-pointer text-xs font-black bg-white transition shadow-2xs flex items-center gap-1.5">
-              <i class="fa-solid fa-smog text-vtPurple"></i> Lớp sương: <span id="settingsMistLabel" class="text-vtPurple font-extrabold">Sương vừa</span>
+              <i class="fa-solid fa-smog text-vtPurple"></i> Lớp sương: <span id="settingsMistLabel" class="text-vtPurple font-extrabold">Vừa</span>
             </button>
 
             <button id="settingsBtnRemoveBg" onclick="removeCustomBackground()" class="hidden px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer text-xs font-black transition flex items-center gap-1.5">
-              <i class="fa-solid fa-trash-can"></i> Xóa ảnh nền
+              <i class="fa-solid fa-trash-can"></i> Xóa ảnh
             </button>
           </div>
         </div>
 
-        <!-- Section 4: Âm Thanh & Tự Động Phát Âm -->
+        <!-- Section 4: Âm thanh -->
         <div class="pt-3 border-t border-slate-100">
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-volume-high text-vtPurple"></i> Âm thanh & Phát âm
+            <i class="fa-solid fa-volume-high text-vtPurple"></i> Âm thanh
           </h4>
           
           <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700 select-none bg-slate-50 p-2.5 rounded-xl border border-slate-200">
             <input type="checkbox" id="settingsChkAutoVoice" onchange="toggleAutoVoice(this.checked)" class="rounded text-vtPurple focus:ring-0">
-            <span>Tự động phát âm tiếng Anh khi lật sang thẻ từ mới ở Flashcards</span>
+            <span>Tự đọc tiếng Anh khi sang thẻ mới</span>
           </label>
         </div>
 
-        <!-- Section 5: Quản Lý Dữ Liệu Từ Vựng -->
+        <!-- Section 5: Dữ liệu -->
         <div class="pt-3 border-t border-slate-100">
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-            <i class="fa-solid fa-trash-arrow-up text-rose-500"></i> Quản lý dữ liệu từ vựng
+            <i class="fa-solid fa-trash-arrow-up text-rose-500"></i> Dữ liệu
           </h4>
           <button type="button" onclick="resetVocabularyList()" class="w-full py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 font-black text-xs cursor-pointer flex items-center justify-center gap-2 transition shadow-xs">
             <i class="fa-solid fa-trash-can text-rose-500"></i>
-            <span>Xóa toàn bộ từ vựng đã nạp (Đặt lại về 167 từ gốc)</span>
+            <span>Đặt lại từ vựng gốc (167 từ)</span>
           </button>
         </div>
       </div>
