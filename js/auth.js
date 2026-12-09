@@ -104,45 +104,56 @@ function loadUserProgressFromCloud(uid) {
 function loadCloudStateIntoMemory(data) {
   if (!data) return;
 
-  // 1. Sync Albums list
-  if (data.albums && Array.isArray(data.albums) && data.albums.length > 0) {
+  // 1. Sync Albums list (preserve intentionally empty [] when user deleted all albums)
+  if (data.albums && Array.isArray(data.albums)) {
     albums = data.albums;
     localStorage.setItem('vt_albums', JSON.stringify(albums));
   }
 
   // 2. Sync Active Album ID
-  if (data.activeAlbumId) {
+  if (data.activeAlbumId && albums.some(a => a.id === data.activeAlbumId)) {
     activeAlbumId = data.activeAlbumId;
     localStorage.setItem('vt_activeAlbumId', activeAlbumId);
+  } else {
+    activeAlbumId = albums.length > 0 ? albums[0].id : null;
+    if (activeAlbumId) localStorage.setItem('vt_activeAlbumId', activeAlbumId);
+    else localStorage.removeItem('vt_activeAlbumId');
   }
 
   // 3. Sync Active Album pointer
-  activeAlbum = albums.find(a => a.id === activeAlbumId) || albums[0];
-  if (activeAlbum) activeAlbumId = activeAlbum.id;
+  activeAlbum = albums.find(a => a.id === activeAlbumId) || albums[0] || null;
+  activeAlbumId = activeAlbum ? activeAlbum.id : null;
 
   // 4. Merge/Set Active Album vocabulary & progress
-  if (data.vocabList && Array.isArray(data.vocabList)) {
-    vocabList = data.vocabList;
-  } else if (activeAlbum && activeAlbum.vocabList) {
-    vocabList = activeAlbum.vocabList;
-  }
+  if (!activeAlbum) {
+    vocabList = [];
+    unlockedWordsSet = new Set();
+    starredWords = new Set();
+    maxUnlockedIndex = -1;
+  } else {
+    if (data.vocabList && Array.isArray(data.vocabList)) {
+      vocabList = data.vocabList;
+    } else {
+      vocabList = activeAlbum.vocabList || [];
+    }
 
-  if (data.unlockedWordsSet && Array.isArray(data.unlockedWordsSet)) {
-    unlockedWordsSet = new Set(data.unlockedWordsSet);
-  } else if (activeAlbum && activeAlbum.unlockedWordsSet) {
-    unlockedWordsSet = new Set(activeAlbum.unlockedWordsSet);
-  }
+    if (data.unlockedWordsSet && Array.isArray(data.unlockedWordsSet)) {
+      unlockedWordsSet = new Set(data.unlockedWordsSet);
+    } else {
+      unlockedWordsSet = new Set(activeAlbum.unlockedWordsSet || []);
+    }
 
-  if (data.starredWords && Array.isArray(data.starredWords)) {
-    starredWords = new Set(data.starredWords);
-  } else if (activeAlbum && activeAlbum.starredWords) {
-    starredWords = new Set(activeAlbum.starredWords);
-  }
+    if (data.starredWords && Array.isArray(data.starredWords)) {
+      starredWords = new Set(data.starredWords);
+    } else {
+      starredWords = new Set(activeAlbum.starredWords || []);
+    }
 
-  if (typeof data.maxUnlockedIndex === 'number') {
-    maxUnlockedIndex = data.maxUnlockedIndex;
-  } else if (activeAlbum && typeof activeAlbum.maxUnlockedIndex === 'number') {
-    maxUnlockedIndex = activeAlbum.maxUnlockedIndex;
+    if (typeof data.maxUnlockedIndex === 'number') {
+      maxUnlockedIndex = data.maxUnlockedIndex;
+    } else if (typeof activeAlbum.maxUnlockedIndex === 'number') {
+      maxUnlockedIndex = activeAlbum.maxUnlockedIndex;
+    }
   }
 
   if (typeof data.typeCorrectTotal === 'number') {
@@ -209,8 +220,9 @@ function clearUserDataToGuest() {
     firestoreUnsubscribe();
     firestoreUnsubscribe = null;
   }
-  albums = JSON.parse(localStorage.getItem('vt_albums')) || [defaultInitialAlbum];
-  activeAlbumId = localStorage.getItem('vt_activeAlbumId') || albums[0].id;
+  const savedGuestAlbums = localStorage.getItem('vt_albums');
+  albums = savedGuestAlbums !== null ? (JSON.parse(savedGuestAlbums) || []) : [defaultInitialAlbum];
+  activeAlbumId = localStorage.getItem('vt_activeAlbumId') || (albums.length > 0 ? albums[0].id : null);
   syncActiveAlbumState();
   globalScope = localStorage.getItem('vt_scope') || 'unlocked';
   

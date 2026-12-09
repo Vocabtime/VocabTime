@@ -138,7 +138,10 @@ function playVoiceText(text) {
 function renderFlashcard() {
   isFlipped = false;
   const box = document.getElementById('flashcardBox');
-  if (box) box.classList.remove('rotate-y-180');
+  if (box) {
+    box.style.transform = '';
+    box.classList.remove('rotate-y-180');
+  }
 
   const cardArea = document.querySelector('.perspective-1000');
   const navArea = document.querySelector('#view-flashcards > div.flex.items-center.justify-between.w-full.mt-6');
@@ -151,7 +154,20 @@ function renderFlashcard() {
       emptyState = document.createElement('div');
       emptyState.id = 'fcEmptyStateContainer';
       emptyState.className = "w-full glass-card rounded-3xl p-8 border-2 border-vtGrayBorder text-center my-4 shadow-sm";
-      emptyState.innerHTML = `
+      cardArea.parentNode.insertBefore(emptyState, cardArea);
+    }
+    if (emptyState) {
+      const noAlbum = typeof activeAlbum !== 'undefined' && !activeAlbum;
+      emptyState.innerHTML = noAlbum ? `
+        <div class="w-16 h-16 rounded-3xl bg-vtPurpleLight text-vtPurple flex items-center justify-center text-3xl font-black mx-auto mb-3 shadow-xs">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <h3 class="font-black text-xl text-slate-800">Chưa có Album từ vựng nào!</h3>
+        <p class="text-xs font-bold text-slate-400 mt-1 mb-5">Tạo Album mới hoặc nạp từ vựng để bắt đầu học.</p>
+        <button onclick="openCreateAlbumModal()" class="px-6 py-3.5 rounded-2xl btn-vt-purple text-white font-black text-xs uppercase tracking-wider shadow-md cursor-pointer">
+          <i class="fa-solid fa-folder-plus mr-1.5"></i> Tạo Album mới
+        </button>
+      ` : `
         <div class="w-16 h-16 rounded-3xl bg-vtPurpleLight text-vtPurple flex items-center justify-center text-3xl font-black mx-auto mb-3 shadow-xs">
           <i class="fa-solid fa-folder-open"></i>
         </div>
@@ -161,9 +177,8 @@ function renderFlashcard() {
           <i class="fa-solid fa-plus-circle mr-1.5"></i> Nạp từ vựng vào Album ngay
         </button>
       `;
-      cardArea.parentNode.insertBefore(emptyState, cardArea);
+      emptyState.style.display = 'block';
     }
-    if (emptyState) emptyState.style.display = 'block';
     updateStatsUI();
     return;
   } else {
@@ -200,114 +215,20 @@ function renderFlashcard() {
   if (autoVoice) {
     setTimeout(() => playVoiceText(item.en), 120);
   }
-  initFlashcardSwipe();
-}
-
-function initFlashcardSwipe() {
-  const container = document.querySelector('.perspective-1000');
-  const box = document.getElementById('flashcardBox');
-  if (!container || !box || container.dataset.swipeBound === 'true') return;
-  container.dataset.swipeBound = 'true';
-
-  let startX = 0, startY = 0, deltaX = 0, deltaY = 0;
-  let isDragging = false;
-  let isHorizontal = false;
-
-  function onTouchStart(e) {
-    if (!flashcardDeck || flashcardDeck.length === 0) return;
-    const touch = e.touches ? e.touches[0] : e;
-    startX = touch.clientX;
-    startY = touch.clientY;
-    deltaX = 0;
-    deltaY = 0;
-    isDragging = true;
-    isHorizontal = false;
-    box.style.transition = 'none';
-  }
-
-  function onTouchMove(e) {
-    if (!isDragging) return;
-    const touch = e.touches ? e.touches[0] : e;
-    deltaX = touch.clientX - startX;
-    deltaY = touch.clientY - startY;
-
-    if (!isHorizontal) {
-      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 6) {
-        isHorizontal = true;
-      }
-    }
-
-    if (isHorizontal) {
-      if (e.cancelable) e.preventDefault();
-      const rotate = deltaX * 0.05;
-      box.style.transform = isFlipped 
-        ? `translateX(${deltaX}px) rotateY(180deg) rotate(${-rotate}deg)`
-        : `translateX(${deltaX}px) rotate(${rotate}deg)`;
-    }
-  }
-
-  function onTouchEnd() {
-    if (!isDragging) return;
-    isDragging = false;
-    const threshold = 50;
-
-    if (isHorizontal && Math.abs(deltaX) > threshold) {
-      box.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
-      box.style.opacity = '0.3';
-      
-      if (deltaX < 0) {
-        // Swipe Left -> Next Card
-        box.style.transform = isFlipped 
-          ? `translateX(-120%) rotateY(180deg) rotate(15deg)`
-          : `translateX(-120%) rotate(-15deg)`;
-        setTimeout(() => {
-          nextActiveCard();
-          box.style.transition = 'none';
-          box.style.transform = isFlipped ? 'rotateY(180deg) translateX(80%)' : 'translateX(80%)';
-          box.style.opacity = '0';
-          setTimeout(() => {
-            box.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.28s ease-out';
-            box.style.transform = isFlipped ? 'rotateY(180deg)' : 'none';
-            box.style.opacity = '1';
-          }, 30);
-        }, 200);
-      } else {
-        // Swipe Right -> Previous Card
-        box.style.transform = isFlipped 
-          ? `translateX(120%) rotateY(180deg) rotate(-15deg)`
-          : `translateX(120%) rotate(-15deg)`;
-        setTimeout(() => {
-          prevActiveCard();
-          box.style.transition = 'none';
-          box.style.transform = isFlipped ? 'rotateY(180deg) translateX(-80%)' : 'translateX(-80%)';
-          box.style.opacity = '0';
-          setTimeout(() => {
-            box.style.transition = 'transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.28s ease-out';
-            box.style.transform = isFlipped ? 'rotateY(180deg)' : 'none';
-            box.style.opacity = '1';
-          }, 30);
-        }, 200);
-      }
-    } else {
-      // Spring back to origin
-      box.style.transition = 'transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.28s ease-out';
-      box.style.transform = isFlipped ? 'rotateY(180deg)' : 'none';
-      box.style.opacity = '1';
-    }
-  }
-
-  container.addEventListener('touchstart', onTouchStart, { passive: true });
-  container.addEventListener('touchmove', onTouchMove, { passive: false });
-  container.addEventListener('touchend', onTouchEnd, { passive: true });
 }
 
 function flipActiveCard() {
   if (!flashcardDeck || flashcardDeck.length === 0) return;
   isFlipped = !isFlipped;
+
   const box = document.getElementById('flashcardBox');
   if (box) {
-    if (isFlipped) box.classList.add('rotate-y-180');
-    else box.classList.remove('rotate-y-180');
+    box.style.transform = '';
+    if (isFlipped) {
+      box.classList.add('rotate-y-180');
+    } else {
+      box.classList.remove('rotate-y-180');
+    }
   }
 }
 

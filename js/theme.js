@@ -131,10 +131,10 @@ function applyGlassOpacity(val) {
 
 // Mist Level Presets for Background Overlay
 const mistPresets = [
-  { name: "Sương vừa", class: "bg-white/45 backdrop-blur-[6px]" },
-  { name: "Sương dày", class: "bg-white/65 backdrop-blur-[10px]" },
-  { name: "Không sương", class: "bg-transparent backdrop-blur-none" },
-  { name: "Sương nhẹ", class: "bg-white/30 backdrop-blur-[3px]" }
+  { name: "Vừa", class: "bg-white/45 backdrop-blur-[6px]" },
+  { name: "Dày", class: "bg-white/65 backdrop-blur-[10px]" },
+  { name: "Tắt", class: "bg-transparent backdrop-blur-none" },
+  { name: "Nhẹ", class: "bg-white/30 backdrop-blur-[3px]" }
 ];
 let currentMistIdx = parseInt(localStorage.getItem('vt_mistIndex'));
 if (isNaN(currentMistIdx) || currentMistIdx < 0 || currentMistIdx >= mistPresets.length) {

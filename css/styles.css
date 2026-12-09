@@ -107,10 +107,43 @@ body.has-custom-bg {
 .border-vtPurpleBorder { border-color: var(--vt-border, #dcd0fd) !important; }
 
 /* 3D Flashcard styles */
-.perspective-1000 { perspective: 1000px; }
-.transform-style-3d { transform-style: preserve-3d; }
-.backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.rotate-y-180 { transform: rotateY(180deg); }
+.perspective-1000 {
+  perspective: 1000px;
+  -webkit-perspective: 1000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.backface-hidden {
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+}
+.flashcard-front-face {
+  background: rgba(255, 255, 255, var(--glass-opacity, 0.95));
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+}
+body.has-custom-bg .flashcard-front-face {
+  background: rgba(255, 255, 255, var(--glass-opacity, 0.78)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08) !important;
+}
+.flashcard-back-face {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+}
+.rotate-y-180 {
+  transform: rotateY(180deg) !important;
+  -webkit-transform: rotateY(180deg) !important;
+}
+#flashcardBox.rotate-y-180 .flashcard-front-face {
+  pointer-events: none;
+}
+#flashcardBox:not(.rotate-y-180) .flashcard-back-face {
+  pointer-events: none;
+}
 
 /* Default Glassmorphism card */
 .glass-card {
@@ -120,14 +153,40 @@ body.has-custom-bg {
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-/* Translucent elements when custom background image is active */
+/* Translucent elements when custom background image is active (Borderless Frosted Glass) */
 body.has-custom-bg .glass-card,
 body.has-custom-bg header {
   background: rgba(255, 255, 255, var(--glass-opacity, 0.78)) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1) !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08) !important;
+}
+
+body.has-custom-bg .glass-card > .border-b,
+body.has-custom-bg .glass-card > .border-t,
+body.has-custom-bg .settings-popover > .border-b,
+body.has-custom-bg #settingsModalBody > .border-b,
+body.has-custom-bg #settingsModalBody > .border-t,
+body.has-custom-bg #view-albums .glass-card .border-t,
+body.has-custom-bg #view-learned .glass-card .border-b {
+  border-color: transparent !important;
+}
+
+/* Settings Right-Side Translucent Popover Panel */
+.settings-popover {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  transform-origin: top right;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+body.has-custom-bg .settings-popover {
+  background: rgba(255, 255, 255, var(--glass-opacity, 0.78)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.14) !important;
 }
 
 body.has-custom-bg #matchCardsGrid button,
@@ -136,13 +195,31 @@ body.has-custom-bg #typeInputWord {
   background: rgba(255, 255, 255, var(--glass-opacity, 0.85)) !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.06) !important;
 }
 
-/* Custom scrollbars */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+/* Hide all scrollbars across desktop & mobile while preserving smooth scroll */
+html,
+body,
+*,
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+#settingsModalBody,
+#previewItemsList {
+  -webkit-overflow-scrolling: touch;
+}
 
 /* --- SMOOTH TRANSITION & ANIMATION SYSTEM --- */
 
@@ -154,7 +231,7 @@ body.has-custom-bg #typeInputWord {
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -176,7 +253,7 @@ body {
   animation: pageLoadFade 0.4s ease-out forwards;
 }
 
-/* Smooth Modal & Drawer Pop-in */
+/* Smooth Modal & Settings Popover Open Animations */
 @keyframes modalScaleIn {
   0% {
     opacity: 0;
@@ -188,8 +265,32 @@ body {
   }
 }
 
-#settingsModal:not(.hidden) > div {
-  animation: modalScaleIn 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+@keyframes settingsBackdropFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes settingsPopupOpen {
+  0% {
+    opacity: 0;
+    transform: translate3d(20px, -12px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+#settingsModal:not(.hidden) {
+  animation: settingsBackdropFade 0.22s ease-out forwards;
+}
+
+#settingsModal:not(.hidden) > #settingsModalPanel {
+  animation: settingsPopupOpen 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
 }
 
 #importPreviewDrawer:not(.hidden) {
@@ -224,14 +325,4 @@ body {
 }
 .animate-shake {
   animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both !important;
-}
-
-/* Card Swipe Responsiveness & GPU Optimization */
-.perspective-1000 {
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-  -webkit-user-select: none;
-}
-#flashcardBox {
-  will-change: transform, opacity;
 }

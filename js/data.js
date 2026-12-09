@@ -271,8 +271,9 @@ let defaultInitialAlbum = {
   createdAt: Date.now()
 };
 
-let albums = JSON.parse(localStorage.getItem('vt_albums'));
-if (!albums || !Array.isArray(albums) || albums.length === 0) {
+const rawSavedAlbums = localStorage.getItem('vt_albums');
+let albums = rawSavedAlbums !== null ? JSON.parse(rawSavedAlbums) : null;
+if (rawSavedAlbums === null || !Array.isArray(albums)) {
   const existingVocab = JSON.parse(localStorage.getItem('vt_vocabList')) || initialVocabularyList;
   const existingUnlocked = JSON.parse(localStorage.getItem('vt_unlockedWordsSet')) || [];
   const existingStarred = JSON.parse(localStorage.getItem('vt_starredWords')) || [];
@@ -294,35 +295,39 @@ if (!albums || !Array.isArray(albums) || albums.length === 0) {
   localStorage.setItem('vt_albums', JSON.stringify(albums));
 }
 
-let activeAlbumId = localStorage.getItem('vt_activeAlbumId') || albums[0].id;
-let activeAlbum = albums.find(a => a.id === activeAlbumId) || albums[0];
-activeAlbumId = activeAlbum.id;
+let activeAlbumId = localStorage.getItem('vt_activeAlbumId') || (albums.length > 0 ? albums[0].id : null);
+let activeAlbum = albums.find(a => a.id === activeAlbumId) || albums[0] || null;
+activeAlbumId = activeAlbum ? activeAlbum.id : null;
 
 // Persistent State loaded from Active Album
-let vocabList = activeAlbum.vocabList || initialVocabularyList;
-let starredWords = new Set(activeAlbum.starredWords || []);
+let vocabList = activeAlbum ? (activeAlbum.vocabList || []) : [];
+let starredWords = new Set(activeAlbum ? (activeAlbum.starredWords || []) : []);
 let typeCorrectTotal = parseInt(localStorage.getItem('vt_typeCorrect')) || 0;
 
 const MIN_UNLOCKED = 6;
-let maxUnlockedIndex = typeof activeAlbum.maxUnlockedIndex === 'number' ? activeAlbum.maxUnlockedIndex : (MIN_UNLOCKED - 1);
-let unlockedWordsSet = new Set(activeAlbum.unlockedWordsSet || []);
-if (unlockedWordsSet.size < MIN_UNLOCKED && vocabList.length >= MIN_UNLOCKED) {
+let maxUnlockedIndex = activeAlbum
+  ? (typeof activeAlbum.maxUnlockedIndex === 'number' ? activeAlbum.maxUnlockedIndex : (MIN_UNLOCKED - 1))
+  : -1;
+let unlockedWordsSet = new Set(activeAlbum ? (activeAlbum.unlockedWordsSet || []) : []);
+if (activeAlbum && unlockedWordsSet.size < MIN_UNLOCKED && vocabList.length >= MIN_UNLOCKED) {
   vocabList.slice(0, Math.max(MIN_UNLOCKED, maxUnlockedIndex + 1)).forEach(w => unlockedWordsSet.add(w.en));
 }
 
 let globalScope = localStorage.getItem('vt_scope') || 'unlocked';
 
 function syncActiveAlbumState() {
-  activeAlbum = albums.find(a => a.id === activeAlbumId) || albums[0];
-  activeAlbumId = activeAlbum.id;
-  vocabList = activeAlbum.vocabList || [];
-  unlockedWordsSet = new Set(activeAlbum.unlockedWordsSet || []);
-  starredWords = new Set(activeAlbum.starredWords || []);
-  maxUnlockedIndex = typeof activeAlbum.maxUnlockedIndex === 'number' ? activeAlbum.maxUnlockedIndex : Math.min(MIN_UNLOCKED - 1, vocabList.length - 1);
+  activeAlbum = albums.find(a => a.id === activeAlbumId) || albums[0] || null;
+  activeAlbumId = activeAlbum ? activeAlbum.id : null;
+  vocabList = activeAlbum ? (activeAlbum.vocabList || []) : [];
+  unlockedWordsSet = new Set(activeAlbum ? (activeAlbum.unlockedWordsSet || []) : []);
+  starredWords = new Set(activeAlbum ? (activeAlbum.starredWords || []) : []);
+  maxUnlockedIndex = activeAlbum
+    ? (typeof activeAlbum.maxUnlockedIndex === 'number' ? activeAlbum.maxUnlockedIndex : Math.min(MIN_UNLOCKED - 1, vocabList.length - 1))
+    : -1;
   
   if (typeof flashcardDeck !== 'undefined') {
     flashcardDeck = [...vocabList];
-    const savedCardIdx = typeof activeAlbum.lastCardIdx === 'number' ? activeAlbum.lastCardIdx : 0;
+    const savedCardIdx = activeAlbum && typeof activeAlbum.lastCardIdx === 'number' ? activeAlbum.lastCardIdx : 0;
     if (typeof cardIdx !== 'undefined') {
       cardIdx = (savedCardIdx >= 0 && savedCardIdx < flashcardDeck.length) ? savedCardIdx : 0;
     }
@@ -390,34 +395,49 @@ function deleteAlbum(albumId) {
   if (!target) return;
   
   if (confirm(`Bạn có chắc chắn muốn xóa Album "${target.name}"?\nTất cả từ vựng trong Album này sẽ bị xóa.`)) {
-    if (albums.length <= 1) {
-      const emptyAlbum = {
-        id: 'album-' + Date.now(),
-        name: 'Album Từ Vựng Mới',
-        description: 'Album rỗng - hãy nạp thêm từ vựng mới',
-        icon: 'fa-folder-closed',
-        vocabList: [],
-        unlockedWordsSet: [],
-        starredWords: [],
-        maxUnlockedIndex: -1,
-        lastCardIdx: 0,
-        createdAt: Date.now()
-      };
-      albums = [emptyAlbum];
-      activeAlbumId = emptyAlbum.id;
+    const cardEl = document.getElementById(`album-card-${albumId}`);
+    
+    if (cardEl) {
+      // Visual disintegrate animation sequence (no sound)
+      cardEl.style.transition = 'transform 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045), opacity 0.4s ease-out, filter 0.4s ease-out, max-height 0.4s ease-out, margin 0.4s ease-out, padding 0.4s ease-out';
+      cardEl.style.transformOrigin = 'center center';
+      cardEl.style.zIndex = '30';
+      cardEl.classList.add('animate-shake', 'ring-4', 'ring-rose-500/50');
+
+      setTimeout(() => {
+        cardEl.style.transform = 'scale(0.05) rotate(15deg) translateY(-25px)';
+        cardEl.style.opacity = '0';
+        cardEl.style.filter = 'blur(12px)';
+        
+        setTimeout(() => {
+          cardEl.style.maxHeight = '0px';
+          cardEl.style.padding = '0px';
+          cardEl.style.margin = '0px';
+          cardEl.style.overflow = 'hidden';
+          
+          setTimeout(() => {
+            performActualAlbumDeletion(albumId, target);
+          }, 300);
+        }, 250);
+      }, 200);
     } else {
-      albums = albums.filter(a => a.id !== albumId);
-      if (activeAlbumId === albumId) {
-        activeAlbumId = albums[0].id;
-      }
+      performActualAlbumDeletion(albumId, target);
     }
-    saveAllData();
-    syncActiveAlbumState();
-    if (typeof updateStatsUI === 'function') updateStatsUI();
-    if (typeof renderFlashcard === 'function') renderFlashcard();
-    if (typeof renderAlbumsList === 'function') renderAlbumsList();
-    showToast(`Đã xóa Album: "${target.name}"`);
   }
+}
+
+function performActualAlbumDeletion(albumId, target) {
+  albums = albums.filter(a => a.id !== albumId);
+  if (activeAlbumId === albumId) {
+    activeAlbumId = albums.length > 0 ? albums[0].id : null;
+  }
+  saveAllData();
+  syncActiveAlbumState();
+  if (typeof updateStatsUI === 'function') updateStatsUI();
+  if (typeof renderFlashcard === 'function') renderFlashcard();
+  if (typeof renderAlbumsList === 'function') renderAlbumsList();
+  if (typeof renderLearnedWordsList === 'function') renderLearnedWordsList();
+  showToast(`Đã xóa Album "${target.name}"`);
 }
 
 // Utility functions
@@ -446,7 +466,11 @@ function saveAllData() {
   }
   if (typeof albums !== 'undefined') {
     localStorage.setItem('vt_albums', JSON.stringify(albums));
-    localStorage.setItem('vt_activeAlbumId', activeAlbumId);
+    if (activeAlbumId) {
+      localStorage.setItem('vt_activeAlbumId', activeAlbumId);
+    } else {
+      localStorage.removeItem('vt_activeAlbumId');
+    }
   }
   localStorage.setItem('vt_vocabList', JSON.stringify(vocabList));
   localStorage.setItem('vt_unlockedWordsSet', JSON.stringify([...unlockedWordsSet]));
@@ -469,7 +493,15 @@ function saveAllData() {
 }
 
 function resetVocabularyList() {
-  if (confirm(`Bạn có chắc chắn muốn đặt lại Album "${activeAlbum.name}" về 167 từ gốc mặc định?\nTất cả các từ vựng mới thêm hoặc nạp vào Album này sẽ bị xóa.`)) {
+  const targetName = activeAlbum ? activeAlbum.name : defaultInitialAlbum.name;
+  if (confirm(`Bạn có chắc chắn muốn đặt lại Album "${targetName}" về từ vựng gốc mặc định?\nTất cả các từ vựng mới thêm hoặc nạp vào Album này sẽ bị xóa.`)) {
+    if (!activeAlbum) {
+      const restored = JSON.parse(JSON.stringify(defaultInitialAlbum));
+      restored.createdAt = Date.now();
+      albums = [restored];
+      activeAlbumId = restored.id;
+      activeAlbum = restored;
+    }
     vocabList = [...initialVocabularyList];
     unlockedWordsSet = new Set();
     vocabList.slice(0, MIN_UNLOCKED).forEach(w => unlockedWordsSet.add(w.en));
@@ -482,7 +514,7 @@ function resetVocabularyList() {
       if (typeof cardIdx !== 'undefined') cardIdx = 0;
       renderFlashcard();
     }
-    showToast(`Đã khôi phục Album "${activeAlbum.name}" về 167 từ gốc!`);
+    showToast(`Đã khôi phục Album "${activeAlbum.name}" về từ vựng gốc!`);
   }
 }
 

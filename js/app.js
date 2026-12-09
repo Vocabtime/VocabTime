@@ -14,8 +14,8 @@ function updateStatsUI() {
   if (elTotal) elTotal.innerText = total;
   if (elStarred) elStarred.innerText = starredWords.size;
   if (elTypeCorrect) elTypeCorrect.innerText = typeCorrectTotal;
-  if (activeAlbumLabel && typeof activeAlbum !== 'undefined' && activeAlbum) {
-    activeAlbumLabel.innerText = activeAlbum.name;
+  if (activeAlbumLabel) {
+    activeAlbumLabel.innerText = (typeof activeAlbum !== 'undefined' && activeAlbum) ? activeAlbum.name : 'Chưa có Album';
   }
 
   const elFcIdx = document.getElementById('fcCurrentIdx');
@@ -100,8 +100,8 @@ function renderLearnedWordsList() {
 
   if (!container) return;
 
-  if (typeof activeAlbum !== 'undefined' && activeAlbum) {
-    if (nameLabel) nameLabel.innerText = activeAlbum.name;
+  if (nameLabel) {
+    nameLabel.innerText = (typeof activeAlbum !== 'undefined' && activeAlbum) ? activeAlbum.name : 'Chưa có Album';
   }
 
   if (typeof vocabList === 'undefined' || !vocabList || typeof unlockedWordsSet === 'undefined') {
@@ -191,12 +191,27 @@ function toggleStarLearnedWord(enWord) {
 function renderAlbumsList() {
   const container = document.getElementById('albumsGrid');
   const activeLabel = document.getElementById('activeAlbumNameLabel');
-  if (activeLabel && typeof activeAlbum !== 'undefined' && activeAlbum) {
-    activeLabel.innerText = activeAlbum.name;
+  if (activeLabel) {
+    activeLabel.innerText = (typeof activeAlbum !== 'undefined' && activeAlbum) ? activeAlbum.name : 'Chưa có Album';
   }
   if (!container || typeof albums === 'undefined') return;
 
   container.innerHTML = '';
+  if (albums.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-full glass-card rounded-3xl p-8 border-2 border-vtGrayBorder text-center shadow-xs">
+        <div class="w-16 h-16 rounded-3xl bg-vtPurpleLight text-vtPurple flex items-center justify-center text-3xl font-black mx-auto mb-3 shadow-xs">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <h3 class="font-black text-lg text-slate-800">Chưa có Album nào!</h3>
+        <p class="text-xs font-bold text-slate-400 mt-1 mb-5">Tạo Album mới để bắt đầu lưu trữ và học từ vựng theo chủ đề.</p>
+        <button onclick="openCreateAlbumModal()" class="px-6 py-3 rounded-2xl btn-vt-purple text-white font-black text-xs uppercase tracking-wider cursor-pointer">
+          <i class="fa-solid fa-folder-plus mr-1.5"></i> Tạo Album mới
+        </button>
+      </div>
+    `;
+    return;
+  }
   albums.forEach(album => {
     const isActive = album.id === activeAlbumId;
     const wordCount = (album.vocabList || []).length;
@@ -204,6 +219,7 @@ function renderAlbumsList() {
     const progressPercent = wordCount > 0 ? Math.min(100, Math.round((unlockedCount / wordCount) * 100)) : 0;
 
     const card = document.createElement('div');
+    card.id = `album-card-${album.id}`;
     card.className = `glass-card rounded-3xl p-5 border-2 transition-all duration-200 relative flex flex-col justify-between ${
       isActive 
         ? 'border-vtPurple bg-vtPurpleLight/40 shadow-md ring-2 ring-vtPurple/30' 
@@ -297,6 +313,10 @@ function handleSingleWordAdd(e) {
   if (exists) {
     showToast(`Từ "${en}" đã có trong danh sách!`);
     return;
+  }
+
+  if (!activeAlbum) {
+    createNewAlbum('Album Từ Vựng Mới');
   }
 
   vocabList.push({ en, vi });
@@ -436,6 +456,9 @@ function confirmBatchImport() {
   if (bufferImportWords.length === 0) {
     document.getElementById('importPreviewDrawer').classList.add('hidden');
     return;
+  }
+  if (!activeAlbum) {
+    createNewAlbum('Album Từ Vựng Mới');
   }
   vocabList.push(...bufferImportWords);
   bufferImportWords.forEach(w => unlockedWordsSet.add(w.en));
